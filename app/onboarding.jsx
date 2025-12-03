@@ -1,0 +1,207 @@
+import {
+  StatusBar,
+  KeyboardAvoidingView,
+  Platform,
+  TouchableOpacity,
+  Text,
+  View,
+  Image,
+  StyleSheet,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useRouter } from "expo-router";
+import StepWrapper from "./components/StepWrapper";
+import StepInput from "./components/StepInput";
+
+export default function Onboarding() {
+  const router = useRouter();
+
+  const [step, setStep] = useState(0);
+  const totalSteps = 3;
+
+  const [monthlyIncome, setMonthlyIncome] = useState("");
+  const [hoursPerDay, setHoursPerDay] = useState("");
+  const [daysPerWeek, setDaysPerWeek] = useState("");
+
+  const nextStep = () => setStep((prev) => prev + 1);
+  const prevStep = () => setStep((prev) => Math.max(prev - 1, 0));
+
+  const saveData = async () => {
+    const userData = {
+      monthlyIncome: Number(monthlyIncome),
+      hoursPerDay: Number(hoursPerDay),
+      daysPerWeek: Number(daysPerWeek),
+      currency: "INR",
+    };
+    await AsyncStorage.setItem("userData", JSON.stringify(userData));
+    await AsyncStorage.setItem("hasOnboarded", "true");
+    router.replace("(tabs)/Home");
+  };
+
+  const getStepContent = () => {
+    switch (step) {
+      case 1:
+        return {
+          label: "Monthly Income",
+          value: monthlyIncome,
+          onChange: setMonthlyIncome,
+          placeholder: "e.g. 90000",
+        };
+      case 2:
+        return {
+          label: "Work Hours per Day",
+          value: hoursPerDay,
+          onChange: setHoursPerDay,
+          placeholder: "e.g. 8",
+        };
+      case 3:
+        return {
+          label: "Work Days per Week",
+          value: daysPerWeek,
+          onChange: setDaysPerWeek,
+          placeholder: "e.g. 5",
+        };
+      default:
+        return { label: "", value: "", onChange: () => {}, placeholder: "" };
+    }
+  };
+
+  const stepContent = getStepContent();
+
+  return (
+    <>
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle="light-content"
+      />
+
+      {/* STEP 0 SPLASH */}
+      {step === 0 && (
+        <View style={styles.splashContainer}>
+          <View style={styles.imageWrapper}>
+            <Image
+              style={styles.splashImage}
+              source={require("../assets/images/onBoarding.jpeg")}
+            />
+          </View>
+
+          <View style={styles.contentWrapper}>
+            <Text style={styles.splashTitle}>Welcome to Hourly</Text>
+
+            <TouchableOpacity style={styles.splashButton} onPress={nextStep}>
+              <Text style={styles.buttonText}>Get Started</Text>
+            </TouchableOpacity>
+
+            <Text style={styles.splashSubtitle}>
+              Track the true cost of everything in hours you work
+            </Text>
+          </View>
+        </View>
+      )}
+
+      {/* STEPS 1 → 3 */}
+      {step > 0 && (
+        <SafeAreaView style={styles.container}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
+            style={{ flex: 1 }}
+          >
+            <StepWrapper
+              step={step}
+              totalSteps={totalSteps}
+              onBack={prevStep}
+              onNext={step === totalSteps ? saveData : nextStep}
+              showNext={!!stepContent.value}
+            />
+
+            <StepInput {...stepContent} />
+
+            <TouchableOpacity
+              style={styles.nextButton}
+              onPress={step === totalSteps ? saveData : nextStep}
+            >
+              <Text style={styles.nextButtonText}>
+                {step === totalSteps ? "Finish Setup" : "Next"}
+              </Text>
+            </TouchableOpacity>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: "#1A1A1A",
+  },
+
+  /* Step 0 styles */
+  splashContainer: {
+    flex: 1,
+    alignItems: "center",
+    backgroundColor: "#1A1A1A",
+  },
+  imageWrapper: {
+    width: "100%",
+    height: 500,
+    borderRadius: 40,
+    overflow: "hidden",
+    marginBottom: 10,
+  },
+  splashImage: {
+    width: "100%",
+    height: "100%",
+  },
+  contentWrapper: {
+    padding: 20,
+  },
+  splashTitle: {
+    fontSize: 36,
+    color: "#FAFAFA",
+    fontWeight: "bold",
+    marginBottom: 15,
+    textAlign: "center",
+  },
+  splashSubtitle: {
+    fontSize: 18,
+    color: "#888888",
+    textAlign: "center",
+  },
+  splashButton: {
+    backgroundColor: "#00FF85",
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 15,
+    marginTop: "auto",
+  },
+  buttonText: {
+    color: "#1A1A1A",
+    fontSize: 18,
+    fontWeight: "800",
+  },
+
+  /* Steps 1-3 */
+  nextButton: {
+    backgroundColor: "#00FF85",
+    paddingVertical: 14,
+    borderRadius: 25,
+    alignItems: "center",
+    marginTop: "auto",
+    marginBottom: 20,
+  },
+  nextButtonText: {
+    color: "#1A1A1A",
+    fontSize: 18,
+    fontWeight: "800",
+  },
+});
