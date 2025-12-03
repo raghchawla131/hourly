@@ -1,8 +1,25 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { View, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
 export default function StepWrapper({ onBack, step, totalSteps }) {
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    progress.value = withTiming(step / totalSteps, { duration: 300 });
+  }, [step]);
+
+  const progressStyle = useAnimatedStyle(() => {
+    return {
+      width: `${progress.value * 75}%`,
+    };
+  });
+
   return (
     <View style={styles.headerRow}>
       <TouchableOpacity onPress={onBack}>
@@ -10,12 +27,7 @@ export default function StepWrapper({ onBack, step, totalSteps }) {
       </TouchableOpacity>
 
       <View style={styles.progressBarWrapper}>
-        <View
-          style={[
-            styles.progressBarFill,
-            { width: `${(step / totalSteps) * 100}%` },
-          ]}
-        />
+        <Animated.View style={[styles.progressBarFill, progressStyle]} />
       </View>
     </View>
   );

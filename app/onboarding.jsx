@@ -9,12 +9,16 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import StepWrapper from "./components/StepWrapper";
 import StepInput from "./components/StepInput";
+import Animated, {
+  useAnimatedStyle,
+  withTiming,
+  useSharedValue,
+} from "react-native-reanimated";
 
 export default function Onboarding() {
   const router = useRouter();
@@ -70,6 +74,17 @@ export default function Onboarding() {
   };
 
   const stepContent = getStepContent();
+  const isFilled = stepContent.value.trim().length > 0;
+
+  const fade = useSharedValue(0);
+
+  useEffect(() => {
+    fade.value = withTiming(isFilled ? 1 : 0, { duration: 250 });
+  }, [isFilled]);
+
+  const fadeStyle = useAnimatedStyle(() => ({
+    opacity: fade.value,
+  }));
 
   return (
     <>
@@ -119,15 +134,21 @@ export default function Onboarding() {
             />
 
             <StepInput {...stepContent} />
-
-            <TouchableOpacity
-              style={styles.nextButton}
-              onPress={step === totalSteps ? saveData : nextStep}
-            >
-              <Text style={styles.nextButtonText}>
-                {step === totalSteps ? "Finish Setup" : "Next"}
-              </Text>
-            </TouchableOpacity>
+            <View style={{ marginTop: "auto" }}>
+              <Animated.View style={[fadeStyle]}>
+                <TouchableOpacity
+                  style={[
+                    styles.nextButton,
+                    !isFilled && { pointerEvents: "none" }, 
+                  ]}
+                  onPress={step === totalSteps ? saveData : nextStep}
+                >
+                  <Text style={styles.nextButtonText}>
+                    {step === totalSteps ? "Finish Setup" : "Next"}
+                  </Text>
+                </TouchableOpacity>
+              </Animated.View>
+            </View>
           </KeyboardAvoidingView>
         </SafeAreaView>
       )}
@@ -196,8 +217,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 25,
     alignItems: "center",
-    marginTop: "auto",
-    marginBottom: 20,
   },
   nextButtonText: {
     color: "#1A1A1A",
