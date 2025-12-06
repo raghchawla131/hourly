@@ -11,18 +11,28 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+const currencySymbols = {
+  INR: "₹",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+};
+
 export default function Profile() {
   const router = useRouter();
 
+  const [currency, setCurrency] = useState("INR");
   const [monthlyIncome, setMonthlyIncome] = useState("");
   const [hoursPerDay, setHoursPerDay] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
 
   useEffect(() => {
     const loadData = async () => {
       const stored = await AsyncStorage.getItem("userData");
       if (stored) {
         const data = JSON.parse(stored);
+        setCurrency(data.currency || "INR");
         setMonthlyIncome(String(data.monthlyIncome || ""));
         setHoursPerDay(String(data.hoursPerDay || ""));
         setDaysPerWeek(String(data.daysPerWeek || ""));
@@ -33,13 +43,12 @@ export default function Profile() {
 
   const saveData = async () => {
     const userData = {
+      currency,
       monthlyIncome: Number(monthlyIncome),
       hoursPerDay: Number(hoursPerDay),
       daysPerWeek: Number(daysPerWeek),
-      currency: "INR",
     };
     await AsyncStorage.setItem("userData", JSON.stringify(userData));
-    await AsyncStorage.setItem("hasOnboarded", "true");
     router.replace("(tabs)/Home");
   };
 
@@ -49,15 +58,49 @@ export default function Profile() {
         style={styles.container}
         contentContainerStyle={{ paddingBottom: 70 }}
       >
-        {/* Top Header */}
         <View style={styles.headerWrapper}>
           <Text style={styles.header}>Profile Settings</Text>
           <View style={styles.headerAccent} />
         </View>
 
+        {/* Currency Selection (Dropdown) */}
+        <View style={styles.card}>
+          <Text style={styles.label}>Currency</Text>
+
+          <TouchableOpacity
+            style={styles.dropdown}
+            onPress={() => setShowDropdown(!showDropdown)}
+          >
+            <Text style={styles.dropdownText}>
+              {currencySymbols[currency]} {currency}
+            </Text>
+          </TouchableOpacity>
+
+          {showDropdown && (
+            <View style={styles.dropdownList}>
+              {["INR", "USD", "EUR", "GBP"].map((c) => (
+                <TouchableOpacity
+                  key={c}
+                  style={styles.dropdownItem}
+                  onPress={() => {
+                    setCurrency(c);
+                    setShowDropdown(false);
+                  }}
+                >
+                  <Text style={styles.dropdownItemText}>
+                    {currencySymbols[c]} {c}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
+        </View>
+
         {/* Monthly Income */}
         <View style={styles.card}>
-          <Text style={styles.label}>Monthly Salary (INR)</Text>
+          <Text style={styles.label}>
+            Monthly Salary ({currencySymbols[currency]})
+          </Text>
           <TextInput
             style={styles.input}
             placeholder="Enter monthly income"
@@ -105,7 +148,6 @@ export default function Profile() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: "#1A1A1A",
     paddingHorizontal: 20,
     paddingTop: 10,
@@ -128,19 +170,13 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
 
-  /* Card Container */
   card: {
     backgroundColor: "#262626",
     padding: 18,
     borderRadius: 16,
     marginBottom: 18,
-    borderColor: "#333",
     borderWidth: 1,
-
-    shadowColor: "#000",
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
+    borderColor: "#333",
     elevation: 4,
   },
 
@@ -149,6 +185,28 @@ const styles = StyleSheet.create({
     fontSize: 15,
     marginBottom: 10,
     opacity: 0.9,
+  },
+
+  /* Currency Styling */
+  currencyOption: {
+    padding: 12,
+    backgroundColor: "#1F1F1F",
+    borderRadius: 12,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#333",
+  },
+  currencyActive: {
+    backgroundColor: "#00FF85",
+    borderColor: "#00FF85",
+  },
+  currencyText: {
+    color: "#FAFAFA",
+    fontSize: 16,
+  },
+  currencyTextActive: {
+    color: "#1A1A1A",
+    fontWeight: "700",
   },
 
   input: {
@@ -166,18 +224,44 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 14,
     marginTop: 10,
-
-    shadowColor: "#00FF85",
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 0 },
     elevation: 5,
   },
-
   saveButtonText: {
     textAlign: "center",
     color: "#1A1A1A",
     fontSize: 18,
     fontWeight: "800",
+  },
+  /* Dropdown */
+  dropdown: {
+    backgroundColor: "#1F1F1F",
+    borderColor: "#333",
+    borderWidth: 1.2,
+    borderRadius: 12,
+    padding: 14,
+  },
+  dropdownText: {
+    color: "#FAFAFA",
+    fontSize: 16,
+  },
+
+  dropdownList: {
+    backgroundColor: "#1F1F1F",
+    borderColor: "#333",
+    borderWidth: 1,
+    borderRadius: 10,
+    marginTop: 8,
+    overflow: "hidden",
+  },
+
+  dropdownItem: {
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: "#333",
+  },
+  dropdownItemText: {
+    color: "#FAFAFA",
+    fontSize: 16,
   },
 });

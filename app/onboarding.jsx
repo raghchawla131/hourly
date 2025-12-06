@@ -24,8 +24,9 @@ export default function Onboarding() {
   const router = useRouter();
 
   const [step, setStep] = useState(0);
-  const totalSteps = 3;
+  const totalSteps = 4;
 
+  const [currency, setCurrency] = useState("INR");
   const [monthlyIncome, setMonthlyIncome] = useState("");
   const [hoursPerDay, setHoursPerDay] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("");
@@ -35,46 +36,65 @@ export default function Onboarding() {
 
   const saveData = async () => {
     const userData = {
+      currency,
       monthlyIncome: Number(monthlyIncome),
       hoursPerDay: Number(hoursPerDay),
       daysPerWeek: Number(daysPerWeek),
-      currency: "INR",
     };
     await AsyncStorage.setItem("userData", JSON.stringify(userData));
     await AsyncStorage.setItem("hasOnboarded", "true");
     router.replace("(tabs)/Home");
   };
 
+  const currencyOptions = [
+  { code: "INR", symbol: "₹" },
+  { code: "USD", symbol: "$" },
+  { code: "EUR", symbol: "€" },
+  { code: "GBP", symbol: "£" },
+];
+
+
   const getStepContent = () => {
     switch (step) {
       case 1:
+        return {
+          type: "currency",
+        };
+
+      case 2:
         return {
           label: "Monthly Income",
           value: monthlyIncome,
           onChange: setMonthlyIncome,
           placeholder: "e.g. 90000",
         };
-      case 2:
+
+      case 3:
         return {
           label: "Work Hours per Day",
           value: hoursPerDay,
           onChange: setHoursPerDay,
           placeholder: "e.g. 8",
         };
-      case 3:
+
+      case 4:
         return {
           label: "Work Days per Week",
           value: daysPerWeek,
           onChange: setDaysPerWeek,
           placeholder: "e.g. 5",
         };
+
       default:
-        return { label: "", value: "", onChange: () => {}, placeholder: "" };
+        return {};
     }
   };
 
   const stepContent = getStepContent();
-  const isFilled = stepContent.value.trim().length > 0;
+  const isFilled =
+    step === 1
+      ? true 
+      : stepContent.value?.trim().length > 0;
 
   const fade = useSharedValue(0);
 
@@ -130,16 +150,69 @@ export default function Onboarding() {
               totalSteps={totalSteps}
               onBack={prevStep}
               onNext={step === totalSteps ? saveData : nextStep}
-              showNext={!!stepContent.value}
+              showNext={isFilled}
             />
 
-            <StepInput {...stepContent} />
+            {stepContent.type === "currency" ? (
+              <View style={{ marginTop: 40 }}>
+                <Text
+                  style={{
+                    color: "#FAFAFA",
+                    fontSize: 22,
+                    fontWeight: "700",
+                    marginBottom: 20,
+                  }}
+                >
+                  Select your currency
+                </Text>
+
+                {currencyOptions.map((c) => (
+  <TouchableOpacity
+    key={c.code}
+    onPress={() => setCurrency(c.code)}
+    style={{
+      padding: 15,
+      borderRadius: 12,
+      backgroundColor: currency === c.code ? "#00FF85" : "#2A2A2A",
+      marginBottom: 12,
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    }}
+  >
+    <Text
+      style={{
+        color: currency === c.code ? "#1A1A1A" : "#FAFAFA",
+        fontSize: 18,
+        fontWeight: "600",
+      }}
+    >
+      {c.code}
+    </Text>
+
+    <Text
+      style={{
+        color: currency === c.code ? "#1A1A1A" : "#FAFAFA",
+        fontSize: 20,
+        fontWeight: "700",
+      }}
+    >
+      {c.symbol}
+    </Text>
+  </TouchableOpacity>
+))}
+
+              </View>
+            ) : (
+              <StepInput {...stepContent} />
+            )}
+
             <View style={{ marginTop: "auto" }}>
               <Animated.View style={[fadeStyle]}>
                 <TouchableOpacity
                   style={[
                     styles.nextButton,
-                    !isFilled && { pointerEvents: "none" }, 
+                    !isFilled && { pointerEvents: "none" },
                   ]}
                   onPress={step === totalSteps ? saveData : nextStep}
                 >
