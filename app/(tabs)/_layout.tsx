@@ -45,12 +45,12 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="Settings"
+        name="Stats"
         options={{
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="settings-outline" size={size} color={color} />
           ),
-          title: "Settings",
+          title: "Stats",
         }}
       />
       <Tabs.Screen

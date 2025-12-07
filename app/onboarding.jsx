@@ -47,12 +47,11 @@ export default function Onboarding() {
   };
 
   const currencyOptions = [
-  { code: "INR", symbol: "₹" },
-  { code: "USD", symbol: "$" },
-  { code: "EUR", symbol: "€" },
-  { code: "GBP", symbol: "£" },
-];
-
+    { code: "INR", symbol: "₹" },
+    { code: "USD", symbol: "$" },
+    { code: "EUR", symbol: "€" },
+    { code: "GBP", symbol: "£" },
+  ];
 
   const getStepContent = () => {
     switch (step) {
@@ -91,10 +90,7 @@ export default function Onboarding() {
   };
 
   const stepContent = getStepContent();
-  const isFilled =
-    step === 1
-      ? true 
-      : stepContent.value?.trim().length > 0;
+  const isFilled = step === 1 ? true : stepContent.value?.trim().length > 0;
 
   const fade = useSharedValue(0);
 
@@ -167,41 +163,41 @@ export default function Onboarding() {
                 </Text>
 
                 {currencyOptions.map((c) => (
-  <TouchableOpacity
-    key={c.code}
-    onPress={() => setCurrency(c.code)}
-    style={{
-      padding: 15,
-      borderRadius: 12,
-      backgroundColor: currency === c.code ? "#00FF85" : "#2A2A2A",
-      marginBottom: 12,
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-    }}
-  >
-    <Text
-      style={{
-        color: currency === c.code ? "#1A1A1A" : "#FAFAFA",
-        fontSize: 18,
-        fontWeight: "600",
-      }}
-    >
-      {c.code}
-    </Text>
+                  <TouchableOpacity
+                    key={c.code}
+                    onPress={() => setCurrency(c.code)}
+                    style={{
+                      padding: 15,
+                      borderRadius: 12,
+                      backgroundColor:
+                        currency === c.code ? "#00FF85" : "#2A2A2A",
+                      marginBottom: 12,
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: currency === c.code ? "#1A1A1A" : "#FAFAFA",
+                        fontSize: 18,
+                        fontWeight: "600",
+                      }}
+                    >
+                      {c.code}
+                    </Text>
 
-    <Text
-      style={{
-        color: currency === c.code ? "#1A1A1A" : "#FAFAFA",
-        fontSize: 20,
-        fontWeight: "700",
-      }}
-    >
-      {c.symbol}
-    </Text>
-  </TouchableOpacity>
-))}
-
+                    <Text
+                      style={{
+                        color: currency === c.code ? "#1A1A1A" : "#FAFAFA",
+                        fontSize: 20,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {c.symbol}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
               </View>
             ) : (
               <StepInput {...stepContent} />
