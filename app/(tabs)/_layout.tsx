@@ -8,9 +8,9 @@ export default function TabsLayout() {
       screenOptions={{
         tabBarItemStyle: {
           flex: 1,
-    justifyContent: "center", // vertical centering
-    alignItems: "center",     // horizontal centering
-  },
+          justifyContent: "center", // vertical centering
+          alignItems: "center",     // horizontal centering
+        },
         headerShown: false,
         tabBarActiveTintColor: "#00FF85", // Electric Lime
         tabBarInactiveTintColor: "#888888", // Soft Gray

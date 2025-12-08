@@ -19,6 +19,7 @@ import Animated, {
   withTiming,
   useSharedValue,
 } from "react-native-reanimated";
+import OnboardingWrapper from "./components/OnboardingWrapper"
 
 export default function Onboarding() {
   const router = useRouter();
@@ -104,6 +105,7 @@ export default function Onboarding() {
 
   return (
     <>
+    <OnboardingWrapper>
       <StatusBar
         translucent
         backgroundColor="transparent"
@@ -221,6 +223,7 @@ export default function Onboarding() {
           </KeyboardAvoidingView>
         </SafeAreaView>
       )}
+      </OnboardingWrapper>
     </>
   );
 }
