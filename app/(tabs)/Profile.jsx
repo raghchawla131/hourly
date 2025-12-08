@@ -6,10 +6,12 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Keyboard,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { TouchableWithoutFeedback } from "react-native-web";
 
 const currencySymbols = {
   INR: "₹",
@@ -26,6 +28,20 @@ export default function Profile() {
   const [hoursPerDay, setHoursPerDay] = useState("");
   const [daysPerWeek, setDaysPerWeek] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
+
+  const clearAllData = async () => {
+    try {
+      await AsyncStorage.clear(); // Clears everything in AsyncStorage
+      // Reset local state
+      setCurrency("INR");
+      setMonthlyIncome("");
+      setHoursPerDay("");
+      setDaysPerWeek("");
+      alert("All app data cleared!");
+    } catch (e) {
+      console.log("Error clearing storage:", e);
+    }
+  };
 
   useEffect(() => {
     const loadData = async () => {
@@ -140,6 +156,17 @@ export default function Profile() {
         {/* Save Button */}
         <TouchableOpacity style={styles.saveButton} onPress={saveData}>
           <Text style={styles.saveButtonText}>Save Settings</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.saveButton,
+            { backgroundColor: "#FF4444", marginTop: 12 },
+          ]}
+          onPress={clearAllData}
+        >
+          <Text style={[styles.saveButtonText, { color: "#FAFAFA" }]}>
+            Reset App Data
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>

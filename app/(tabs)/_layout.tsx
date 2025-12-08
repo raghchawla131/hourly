@@ -16,7 +16,6 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: "#888888", // Soft Gray
         tabBarStyle: {
           position: "absolute", // make it float
-          bottom: 10,           // distance from bottom
           left: 16,
           right: 16,
           height: 50,

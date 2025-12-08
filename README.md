@@ -112,3 +112,145 @@ This palette uses a deep charcoal base with high-saturation neon accents (Electr
 
 1.  **Button Contrast:** For maximum pop, ensure the **Electric Lime** (`#00FF85`) buttons use **Deep Charcoal** (`#1A1A1A`) for the text color.
 2.  **Input Focus:** The `TextInput` background should be **Smoky Card** (`#262626`) with a border/focus state using **Vivid Violet** (`#8254EE`).
+
+
+<!-- calander idea -->
+
+<!-- import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { useState, useEffect } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Calendar } from "react-native-calendars";
+
+const Stats = () => {
+  const [markedDates, setMarkedDates] = useState({});
+
+  useEffect(() => {
+    const loadTransactions = async () => {
+      const stored = await AsyncStorage.getItem("transactions");
+      if (!stored) return;
+
+      const transactions = JSON.parse(stored);
+      const tempMarked = {};
+
+      transactions.forEach((item) => {
+        const start = new Date(item.startDate);
+        const end = new Date(item.endDate);
+
+        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+          const dateStr = d.toISOString().split("T")[0];
+
+          if (!tempMarked[dateStr]) tempMarked[dateStr] = { dots: [] };
+
+          tempMarked[dateStr].dots.push({
+            key: item.category + item.type + dateStr,
+            color: item.type === "buy" ? "#8254EE" : "#00FF85",
+            type: item.type,
+          });
+        }
+      });
+
+      setMarkedDates(tempMarked);
+    };
+
+    loadTransactions();
+  }, []);
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.header}>Stats</Text>
+      <Text style={styles.subtitle}>Track your spending and investments</Text>
+
+      <ScrollView>
+        <Calendar
+          style={styles.calendar}
+          theme={{
+            backgroundColor: "#1A1A1A",
+            calendarBackground: "#1A1A1A",
+            textSectionTitleColor: "#FAFAFA",
+            dayTextColor: "#FAFAFA",
+            monthTextColor: "#FAFAFA",
+            todayTextColor: "#00FF85",
+            arrowColor: "#FAFAFA",
+          }}
+          dayComponent={({ date, state }) => {
+            const dateStr = date.dateString;
+            const transactionsOnDay = markedDates[dateStr]?.dots || [];
+
+            return (
+              <View style={{ alignItems: "center", justifyContent: "center" }}>
+                <Text
+                  style={{
+                    color: state === "disabled" ? "#555" : "#FAFAFA",
+                    fontWeight:
+                      dateStr === new Date().toISOString().split("T")[0]
+                        ? "700"
+                        : "400",
+                  }}
+                >
+                  {date.day}
+                </Text>
+
+                {/* Stamp overlay */}
+                {transactionsOnDay.map((item, idx) => (
+                  <View
+                    key={item.key}
+                    style={{
+                      position: "absolute",
+                      top: -2,
+                      marginLeft: idx * 28 - ((transactionsOnDay.length - 1) * 14), 
+                      width: 25,
+                      height: 25,
+                      borderRadius: 12.5,
+                      backgroundColor: item.color + "AA", // semi-transparent stamp
+                      borderColor: "#FAFAFA",
+                    }}
+                  />
+                ))}
+              </View>
+            );
+          }}
+        />
+
+        <View style={styles.legend}>
+          <Text style={styles.legendText}>🟣 Buy</Text>
+          <Text style={styles.legendText}>🟢 Invest</Text>
+        </View>
+      </ScrollView>
+    </View>
+  );
+};
+
+export default Stats;
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#1A1A1A",
+    paddingHorizontal: 20,
+    paddingTop: 40,
+  },
+  header: {
+    color: "#FAFAFA",
+    fontSize: 32,
+    fontWeight: "800",
+  },
+  subtitle: {
+    color: "#888",
+    fontSize: 16,
+    marginTop: 4,
+    marginBottom: 20,
+  },
+  calendar: {
+    borderRadius: 16,
+    marginBottom: 20,
+  },
+  legend: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginTop: 10,
+  },
+  legendText: {
+    color: "#FAFAFA",
+    fontSize: 14,
+  },
+}); -->

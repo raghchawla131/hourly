@@ -1,68 +1,54 @@
 import { View, Text, StyleSheet, ScrollView } from "react-native";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Calendar, CalendarList, Agenda } from "react-native-calendars";
-
-// Hardcoded category icons
-const categoryIcons = {
-  bike: "🛵",
-  phone: "📱",
-  shoes: "👟",
-  bag: "🎒",
-  watch: "⌚",
-};
+import { useFocusEffect } from "@react-navigation/native";
 
 const Stats = () => {
-  const [records, setRecords] = useState({}); // { '2025-12-07': [{type:'buy', category:'phone'}] }
+  const [transactions, setTransactions] = useState([]);
 
-  useEffect(() => {
-    const loadRecords = async () => {
-      const stored = await AsyncStorage.getItem("transactions");
-      if (stored) setRecords(JSON.parse(stored));
-    };
-    loadRecords();
-  }, []);
-
-  // Prepare marked dates for calendar
-  const markedDates = {};
-  Object.keys(records).forEach((date) => {
-    if (Array.isArray(records[date])) {
-      const dots = records[date].map((item) => ({
-        key: item.category + item.type,
-        color: item.type === "buy" ? "#8254EE" : "#00FF85",
-        selectedDotColor: "#FAFAFA",
-      }));
-      markedDates[date] = { dots };
-    }
-  });
+  useFocusEffect(
+    React.useCallback(() => {
+      const loadTransactions = async () => {
+        const stored = await AsyncStorage.getItem("transactions");
+        if (!stored) return;
+        const parsed = JSON.parse(stored);
+        parsed.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+        setTransactions(parsed);
+      };
+      loadTransactions();
+    }, [])
+  );
 
   return (
     <View style={styles.container}>
       <Text style={styles.header}>Stats</Text>
       <Text style={styles.subtitle}>Track your spending and investments</Text>
 
-      <ScrollView>
-        <Calendar
-          style={styles.calendar}
-          theme={{
-            backgroundColor: "#1A1A1A",
-            calendarBackground: "#1A1A1A",
-            textSectionTitleColor: "#FAFAFA",
-            dayTextColor: "#FAFAFA",
-            monthTextColor: "#FAFAFA",
-            todayTextColor: "#00FF85",
-            arrowColor: "#FAFAFA",
-            dotColor: "#00FF85",
-            selectedDayBackgroundColor: "#8254EE",
-          }}
-          markingType={"multi-dot"}
-          markedDates={markedDates}
-        />
+      <ScrollView style={{ marginTop: 20 }}>
+        {transactions.length === 0 && (
+          <Text style={{ color: "#888", textAlign: "center", marginTop: 20 }}>
+            No transactions yet.
+          </Text>
+        )}
 
-        <View style={styles.legend}>
-          <Text style={styles.legendText}>🟣 Buy</Text>
-          <Text style={styles.legendText}>🟢 Invest</Text>
-        </View>
+        {transactions.map((item, idx) => (
+          <View key={idx} style={styles.transactionCard}>
+            <Text style={styles.category}>
+              {item.icon} {item.category}
+            </Text>
+            <Text style={styles.type}>
+              Type: {item.type === "buy" ? "🟣 Buy" : "🟢 Invest"}
+            </Text>
+            <Text style={styles.amount}>Amount: ₹{item.amount}</Text>
+            <Text style={styles.dates}>
+              {new Date(item.startDate).toLocaleDateString()} →{" "}
+              {new Date(item.endDate).toLocaleDateString()}
+            </Text>
+            <Text style={styles.hours}>
+              Work Hours: {item.calculatedHours} hrs
+            </Text>
+          </View>
+        ))}
       </ScrollView>
     </View>
   );
@@ -86,19 +72,18 @@ const styles = StyleSheet.create({
     color: "#888",
     fontSize: 16,
     marginTop: 4,
-    marginBottom: 20,
   },
-  calendar: {
-    borderRadius: 16,
-    marginBottom: 20,
+  transactionCard: {
+    backgroundColor: "#262626",
+    padding: 16,
+    borderRadius: 12,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#333",
   },
-  legend: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginTop: 10,
-  },
-  legendText: {
-    color: "#FAFAFA",
-    fontSize: 14,
-  },
+  category: { color: "#FAFAFA", fontSize: 16, fontWeight: "700" },
+  type: { color: "#00FF85", marginTop: 4 },
+  amount: { color: "#FAFAFA", marginTop: 4 },
+  dates: { color: "#888", marginTop: 2, fontSize: 12 },
+  hours: { color: "#FAFAFA", marginTop: 2, fontSize: 12 },
 });

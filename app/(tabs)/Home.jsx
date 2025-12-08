@@ -72,12 +72,16 @@ const Home = () => {
     const stored = await AsyncStorage.getItem("transactions");
     const data = stored ? JSON.parse(stored) : [];
     data.push({
-      amount: Number(amount),
-      category,
-      icon: categories.find((c) => c.name === category).icon,
-      type, // "buy" or "invest"
-      date: new Date().toISOString(),
-    });
+  amount: Number(amount),
+  category,
+  icon: categories.find((c) => c.name === category).icon,
+  type, // "buy" or "invest"
+  date: new Date().toISOString(),
+  calculatedHours, // hours needed to earn this
+  startDate: new Date().toISOString(),
+  endDate: new Date(new Date().getTime() + (calculatedHours / Number(hoursPerDay)) * 24 * 60 * 60 * 1000).toISOString()
+});
+
     await AsyncStorage.setItem("transactions", JSON.stringify(data));
     setVisible(false);
     setAmount("");
